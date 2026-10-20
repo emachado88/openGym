@@ -1,0 +1,5 @@
+# XERJ-only ignore list (not a git file).
+# catalogue/ holds ~19.7k generated exercise assets (json/webp/mp4) — data, not
+# source. Indexing it buries the code hits without adding anything searchable.
+# Anchored to the repo root: scripts/catalogue/ is real tooling and stays in.
+/catalogue/
