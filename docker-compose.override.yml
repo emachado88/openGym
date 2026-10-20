@@ -12,6 +12,14 @@
 #   - nginx listens on 8080 itself (uid 101 cannot bind 80; ip_unprivileged_port_start=1024),
 #     so WEB_PORT in .env no longer applies — the app stays at http://localhost:8080.
 #   - api and web talk over 127.0.0.1, and there is no per-service network isolation left.
+#
+# `build.network: host` is the same fix for the build phase: /etc/docker/daemon.json on this
+# box sets iptables=false and ip-forward=false, so a build container on the default bridge has
+# no NAT and no DNS to the outside world. `docker pull` still works (the daemon fetches images
+# itself, on the host), which is why the base image downloads and then `apk upgrade` dies with
+# "DNS: transient error" — the build step, not the pull, is what has no route. Without this,
+# every `docker compose build` fails at the first `apk upgrade`/`npm ci` in api/Dockerfile and
+# web/Dockerfile.
 services:
   api:
     network_mode: host
@@ -20,6 +28,6 @@ services:
     network_mode: host
     ports: !reset []
     environment:
-      - NGINX_PORT=8080
+      - NGINX_PORT=8668
       - BACKEND=127.0.0.1
       - RESOLVER=103.86.99.100
