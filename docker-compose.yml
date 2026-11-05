@@ -14,6 +14,10 @@ services:
       context: ./api
       target: ${API_TARGET:-default}
     restart: unless-stopped
+    # Run as the host user so the bind-mounted ./data (and ./coach-auth) stays
+    # owned by them. Without this the container writes root-owned files and a
+    # non-root rsync backup of ~/ fails with exit code 23 on ./data.
+    user: "${UID:-1000}:${GID:-1000}"
     env_file: .env
     environment:
       # The port the API listens on. web proxies to this same value, so the two
